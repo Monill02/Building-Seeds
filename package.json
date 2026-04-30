@@ -1,0 +1,16 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync-raster": "node scripts/sync-raster.mjs",
+    "predev": "node scripts/sync-raster.mjs",
+    "prebuild": "node scripts/sync-raster.mjs",
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}

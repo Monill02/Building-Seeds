@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Building Seeds — Journey prototype</title>
+    <meta
+      name="description"
+      content="Journey prototype: Instagram → Building Seeds chat → PoC map → SOP (Paper raster screens)."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --panel: #0d3b66;
+        --panel-2: #112d4e;
+        --line: #1a3f5c;
+        --cream: #faf0ca;
+        --muted: #a8c5da;
+        --accent: #f4d35e;
+        --accent-warm: #ee964b;
+        --shell: #050b15;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--shell);
+        color: var(--cream);
+        font-family: "Syne", system-ui, sans-serif;
+        min-height: 100%;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .skip-link:focus {
+        position: fixed;
+        top: 8px;
+        left: 8px;
+        z-index: 100;
+        width: auto;
+        height: auto;
+        clip: auto;
+        background: var(--accent);
+        color: var(--panel);
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-weight: 600;
+      }
+      .workshop {
+        min-height: 100dvh;
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+      .workshop__header {
+        padding: 14px clamp(16px, 4vw, 32px);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        border-bottom: 1px solid #14253b;
+        background: linear-gradient(180deg, #061121 0%, #050b15 100%);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .workshop__brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        color: var(--cream);
+      }
+      .workshop__brand-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 0 0 4px rgba(244, 211, 94, 0.18);
+      }
+      .workshop__brand-name {
+        letter-spacing: 0.16em;
+        font-size: 11px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .workshop__brand-title {
+        font-weight: 600;
+        font-size: 15px;
+        color: var(--cream);
+      }
+      .workshop__progress {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .workshop__progress-text {
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+      }
+      .workshop__progress-bar {
+        width: clamp(140px, 22vw, 240px);
+        height: 4px;
+        border-radius: 999px;
+        background: #14253b;
+        overflow: hidden;
+      }
+      .workshop__progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--accent) 0%, var(--accent-warm) 100%);
+        transition: width 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        border-radius: 999px;
+      }
+      .workshop__steps-toggle {
+        appearance: none;
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid #14253b;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+        letter-spacing: 0.04em;
+      }
+      .workshop__steps-toggle:hover,
+      .workshop__steps-toggle:focus-visible {
+        color: var(--cream);
+        border-color: #2a4a6a;
+        outline: none;
+      }
+      .workshop__steps-toggle:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .stage {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(28px, 4vw, 80px);
+        padding: clamp(20px, 3vh, 48px) clamp(20px, 3vw, 56px);
+        max-width: 1280px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .stage__content {
+        order: 1;
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(18px, 2.4vh, 28px);
+        max-width: 520px;
+        min-width: 0;
+      }
+      .stage__caption-eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.22em;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent);
+        margin: 0;
+      }
+      .stage__caption-title {
+        font-family: "DM Serif Display", "Syne", serif;
+        font-weight: 400;
+        font-size: clamp(30px, 3.6vw, 44px);
+        line-height: 1.08;
+        letter-spacing: -0.01em;
+        color: var(--cream);
+        margin: 14px 0 0 0;
+      }
+      .stage__caption-detail {
+        font-size: 17px;
+        line-height: 1.6;
+        font-weight: 400;
+        color: var(--muted);
+        margin: 18px 0 0 0;
+        max-width: 46ch;
+      }
+      .stage__nav {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 8px;
+      }
+      .stage__step-name {
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        line-height: 1.5;
+        color: #6f8aa3;
+        margin: 0;
+      }
+      .stage__phone {
+        order: 2;
+        flex: 0 0 auto;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+      }
+      @media (max-width: 640px) {
+        .stage {
+          flex-direction: column;
+          gap: clamp(20px, 3vh, 32px);
+          padding: clamp(20px, 3vh, 32px) 16px clamp(28px, 4vh, 40px);
+        }
+        .stage__content {
+          order: 2;
+          flex: 1 1 auto;
+          max-width: 560px;
+          width: 100%;
+          text-align: center;
+        }
+        .stage__caption-detail {
+          margin-left: auto;
+          margin-right: auto;
+        }
+        .stage__nav {
+          justify-content: center;
+        }
+        .stage__phone {
+          order: 1;
+          justify-content: center;
+        }
+      }
+      .device {
+        position: relative;
+        width: min(375px, calc((100dvh - 110px) * 375 / 812));
+        aspect-ratio: 375 / 812;
+        background: #000;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+        overflow: hidden;
+        isolation: isolate;
+        flex-shrink: 0;
+      }
+      .device__screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+      }
+      .screen {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        transform: translateX(16px);
+      }
+      .screen[data-active="true"] {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+        z-index: 2;
+      }
+      .screen[data-leaving="true"] {
+        opacity: 0;
+        transform: translateX(-16px);
+        z-index: 1;
+      }
+      .screen__frame {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 375px;
+        height: 812px;
+        overflow: hidden;
+        transform-origin: top left;
+        transform: scale(var(--device-scale, 1));
+      }
+      .screen__raster {
+        display: block;
+        width: 375px;
+        height: 812px;
+        object-fit: contain;
+        object-position: top center;
+        background: #000;
+      }
+      .screen__placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0d3b66;
+        color: #faf0ca;
+        padding: 24px;
+        text-align: center;
+      }
+      .screen__placeholder-hint {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .nav-btn {
+        appearance: none;
+        font-family: inherit;
+        cursor: pointer;
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        color: var(--cream);
+        padding: 12px 22px;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 500;
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 44px;
+        transition:
+          background 200ms ease,
+          color 200ms ease,
+          transform 120ms ease;
+      }
+      .nav-btn:hover {
+        background: #163a5e;
+      }
+      .nav-btn:active {
+        transform: translateY(1px);
+      }
+      .nav-btn:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .nav-btn[disabled] {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .nav-btn--primary {
+        background: var(--accent);
+        color: #0d3b66;
+        border-color: transparent;
+        font-weight: 600;
+      }
+      .nav-btn--primary:hover {
+        background: #ffe17a;
+      }
+      .steplist {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: min(380px, 92vw);
+        height: 100dvh;
+        background: #07172a;
+        border-left: 1px solid #14253b;
+        transform: translateX(100%);
+        transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+      }
+      .steplist[data-open="true"] {
+        transform: translateX(0);
+      }
+      .steplist__header {
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #14253b;
+      }
+      .steplist__title {
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .steplist__close {
+        appearance: none;
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--cream);
+        font-size: 22px;
+        cursor: pointer;
+        padding: 4px 12px;
+        border-radius: 8px;
+        line-height: 1;
+      }
+      .steplist__close:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .steplist__list {
+        list-style: none;
+        margin: 0;
+        padding: 8px;
+        overflow-y: auto;
+        flex: 1;
+      }
+      .steplist__item {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 10px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.4;
+        background: transparent;
+        border: 1px solid transparent;
+        width: 100%;
+        text-align: left;
+        font-family: inherit;
+      }
+      .steplist__item:hover,
+      .steplist__item:focus-visible {
+        background: #0d243d;
+        color: var(--cream);
+        outline: none;
+        border-color: #14253b;
+      }
+      .steplist__item[aria-current="step"] {
+        background: rgba(244, 211, 94, 0.1);
+        color: var(--cream);
+        border-color: rgba(244, 211, 94, 0.4);
+      }
+      .steplist__item-num {
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+        min-width: 28px;
+        font-weight: 600;
+      }
+      .steplist__item-meta {
+        display: block;
+        color: #6f8aa3;
+        font-size: 11px;
+        margin-top: 2px;
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 12, 0.6);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 220ms ease;
+        z-index: 20;
+      }
+      .scrim[data-open="true"] {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .screen,
+        .workshop__progress-fill,
+        .steplist,
+        .nav-btn,
+        .scrim {
+          transition-duration: 1ms !important;
+        }
+        .screen[data-active="true"],
+        .screen[data-leaving="true"] {
+          transform: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="sr-only skip-link" href="#device">Skip to prototype</a>
+
+    <div class="workshop" role="application" aria-label="Building Seeds journey prototype">
+      <header class="workshop__header">
+        <div class="workshop__brand">
+          <span class="workshop__brand-dot" aria-hidden="true"></span>
+          <div>
+            <div class="workshop__brand-name">Building Seeds</div>
+            <div class="workshop__brand-title">Journey prototype</div>
+          </div>
+        </div>
+        <div class="workshop__progress" role="status" aria-live="polite">
+          <span class="workshop__progress-text">
+            Step <span data-current-step>1</span> of <span data-total-steps>0</span>
+          </span>
+          <div class="workshop__progress-bar" aria-hidden="true">
+            <div class="workshop__progress-fill" data-progress-fill></div>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="workshop__steps-toggle"
+          data-open-steps
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="steplist"
+        >
+          All steps
+        </button>
+      </header>
+
+      <main class="stage" id="stage">
+        <div class="stage__content" aria-live="polite">
+          <div class="stage__caption-eyebrow" data-stage-eyebrow></div>
+          <h1 class="stage__caption-title" data-stage-title></h1>
+          <p class="stage__caption-detail" data-stage-detail></p>
+          <nav class="stage__nav" aria-label="Flow navigation">
+            <button type="button" class="nav-btn" data-prev aria-label="Previous step (Left arrow)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M15 6l-6 6 6 6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Previous
+            </button>
+            <button type="button" class="nav-btn nav-btn--primary" data-next aria-label="Next step (Right arrow)">
+              Next
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M9 6l6 6-6 6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </nav>
+          <p class="stage__step-name" id="active-step-name"></p>
+        </div>
+
+        <div class="stage__phone">
+          <section class="device" id="device" role="region" aria-label="Phone prototype frame" tabindex="-1">
+            <div class="device__screen" data-screen-stack></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="scrim" data-scrim aria-hidden="true"></div>
+    <aside
+      class="steplist"
+      id="steplist"
+      data-steplist
+      role="dialog"
+      aria-label="All steps in the journey"
+      aria-modal="false"
+    >
+      <header class="steplist__header">
+        <div class="steplist__title">All steps</div>
+        <button type="button" class="steplist__close" data-close-steps aria-label="Close step list">×</button>
+      </header>
+      <ol class="steplist__list" data-steplist-list></ol>
+    </aside>
+
+    <script type="module">
+      const STEPS = [
+        { id: "4JU-0", name: "IG feed — hero post", title: "Scrolling Instagram", eyebrow: "Step 1 — On Instagram", detail: "A reel from airlasart catches the eye while scrolling the All Posts view." },
+        { id: "4PX-0", name: "IG feed — share sheet up", title: "Tap share, pick Building Seeds", eyebrow: "Step 2 — On Instagram", detail: "Native iOS share sheet slides up. ‘Building Seeds’ is one of the share targets." },
+        { id: "4G4-0", name: "Interstitial — note + send", title: "Send the spark with a note", eyebrow: "Step 3 — Interstitial", detail: "The reel is attached. Add a one-line note about what to do with it, then send." },
+        { id: "SA-0", name: "Chat — Why this?", title: "Chat opens with the spark", eyebrow: "Step 4 — Chat", detail: "The note lands as the first message. Building Seeds asks why this idea, with a few quick replies." },
+        { id: "PP-0", name: "Chat — pick reason + custom answer", title: "Pick a reason, then add detail", eyebrow: "Step 5 — Chat", detail: "‘I just want to experiment’ is selected and refined with a free-text reply." },
+        { id: "YK-0", name: "Chat — who is it for?", title: "Who is this for?", eyebrow: "Step 6 — Chat", detail: "Quick replies offer audiences to consider. ‘I’m not sure yet’ stays open as a soft option." },
+        { id: "TH-0", name: "Chat — audience answered", title: "Audience: not sure yet", eyebrow: "Step 7 — Chat", detail: "Choosing ‘I’m not sure yet’ keeps the audience flexible — Building Seeds will refine this later." },
+        { id: "V3-0", name: "Chat — where do you want AI help?", title: "Where do you want AI help?", eyebrow: "Step 8 — Chat", detail: "Areas where AI could de-risk the build: design, code, both, or unclear." },
+        { id: "123-0", name: "Chat — drafting the answer", title: "Drafting: writing the code", eyebrow: "Step 9 — Chat", detail: "User starts composing — the chip ‘Writing the code’ is queued in the composer." },
+        { id: "13C-0", name: "Chat — answer posted", title: "Answer posted to thread", eyebrow: "Step 10 — Chat", detail: "The answer joins the thread. The conversation has the inputs it needs." },
+        { id: "14L-0", name: "Success — idea mapped", title: "Spark turned into a seed", eyebrow: "Step 11 — Success", detail: "Confirmation that Building Seeds has framed the idea into something workable." },
+        { id: "1KW-0", name: "PoC map — Q1 expanded", title: "Open the Proof-of-Concept map", eyebrow: "Step 12 — PoC map", detail: "Question 1 is expanded to show the seed: the smallest test we can run." },
+        { id: "16W-0", name: "PoC map — Q2 collapsed", title: "Browse the other questions", eyebrow: "Step 13 — PoC map", detail: "Each follow-up question keeps its own seed; tap a seed to expand." },
+        { id: "1EW-0", name: "PoC Q1 — drafting reply", title: "Q1: drafting your answer", eyebrow: "Step 14 — PoC map", detail: "Compose a reply to Question 1 right inside the seed." },
+        { id: "1EX-0", name: "PoC Q1 — posted", title: "Q1 answered", eyebrow: "Step 15 — PoC map", detail: "Q1 closes off — that seed is locked in." },
+        { id: "1EY-0", name: "PoC Q2 — drafting reply", title: "Q2: drafting your answer", eyebrow: "Step 16 — PoC map", detail: "Same pattern, next question." },
+        { id: "1EZ-0", name: "PoC Q2 — posted", title: "Q2 answered", eyebrow: "Step 17 — PoC map", detail: "Q2 done. Two seeds locked in." },
+        { id: "1F0-0", name: "PoC Q3 — drafting reply", title: "Q3: drafting your answer", eyebrow: "Step 18 — PoC map", detail: "Compose for Q3." },
+        { id: "1F1-0", name: "PoC Q3 — posted", title: "Q3 answered", eyebrow: "Step 19 — PoC map", detail: "Three down." },
+        { id: "1F2-0", name: "PoC Q4 — drafting reply", title: "Q4: drafting your answer", eyebrow: "Step 20 — PoC map", detail: "Compose for Q4." },
+        { id: "1F3-0", name: "PoC Q4 — posted", title: "Q4 answered", eyebrow: "Step 21 — PoC map", detail: "Four seeds answered." },
+        { id: "1F4-0", name: "PoC Q5 — drafting reply", title: "Q5: drafting your answer", eyebrow: "Step 22 — PoC map", detail: "Compose for the final question." },
+        { id: "1F5-0", name: "PoC Q5 — posted", title: "Q5 answered — full map filled", eyebrow: "Step 23 — PoC map", detail: "All five seeds locked in. Building Seeds is ready to assemble the SOP." },
+        { id: "266-0", name: "PoC SOP — Building", title: "Building your SOP", eyebrow: "Step 24 — PoC SOP", detail: "Loading state while the playbook is generated from the answered seeds." },
+        { id: "269-0", name: "PoC SOP — Ready", title: "SOP is ready", eyebrow: "Step 25 — PoC SOP", detail: "Confirmation: the document is generated and waiting." },
+        { id: "267-0", name: "PoC SOP — Document", title: "Read the SOP", eyebrow: "Step 26 — PoC SOP", detail: "The full playbook for running the proof-of-concept." },
+        { id: "268-0", name: "PoC SOP — Document (FAB menu)", title: "Share / export the SOP", eyebrow: "Step 27 — PoC SOP", detail: "FAB expands with options — share, save, or take it back into the chat." },
+      ];
+
+      /** Steps 1–27 use raster/1.jpg … raster/27.jpg (same order as STEPS). */
+      const RASTER_EXT = ".jpg";
+
+      function rasterUrl(stepIndex1Based) {
+        const name = `${stepIndex1Based}${RASTER_EXT}`;
+        if (typeof location !== "undefined" && location.protocol === "file:") {
+          return new URL("raster/" + name, document.baseURI).href;
+        }
+        const base =
+          typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL
+            ? import.meta.env.BASE_URL
+            : "/";
+        const root = base.endsWith("/") ? base : base + "/";
+        return root + "raster/" + name;
+      }
+
+      const stack = document.querySelector("[data-screen-stack]");
+
+      function buildScreens() {
+        STEPS.forEach((step, index) => {
+          const isFirst = index === 0;
+          const article = document.createElement("article");
+          article.className = "screen";
+          article.dataset.active = isFirst ? "true" : "false";
+          article.dataset.leaving = "false";
+          article.setAttribute("aria-hidden", isFirst ? "false" : "true");
+          article.dataset.step = String(index + 1);
+          article.dataset.stepEyebrow = step.eyebrow || `Step ${index + 1}`;
+          article.dataset.stepTitle = step.title || step.name || `Step ${index + 1}`;
+          article.dataset.stepDetail = step.detail || "";
+          article.dataset.stepName = step.name || step.title || step.id;
+          article.dataset.paperNode = step.id;
+
+          const frame = document.createElement("div");
+          frame.className = "screen__frame";
+
+          const img = document.createElement("img");
+          img.className = "screen__raster";
+          img.width = 375;
+          img.height = 812;
+          img.loading = "lazy";
+          img.decoding = "async";
+          const slideNum = index + 1;
+          img.alt = `Screen: ${step.name || step.title || step.id}`;
+          img.src = rasterUrl(slideNum);
+
+          img.addEventListener("error", () => {
+            img.remove();
+            frame.innerHTML = `<div class="screen__placeholder"><div><strong>${step.title || step.name || step.id}</strong><div class="screen__placeholder-hint">Missing <code>raster/${slideNum}${RASTER_EXT}</code> — place slide ${slideNum} of 27 here</div></div></div>`;
+          });
+
+          frame.appendChild(img);
+          article.appendChild(frame);
+          stack.appendChild(article);
+        });
+      }
+
+      buildScreens();
+
+      const screens = Array.from(document.querySelectorAll(".screen"));
+      const total = screens.length;
+
+      const $current = document.querySelector("[data-current-step]");
+      const $totalEl = document.querySelector("[data-total-steps]");
+      const $fill = document.querySelector("[data-progress-fill]");
+      const $eyebrow = document.querySelector("[data-stage-eyebrow]");
+      const $title = document.querySelector("[data-stage-title]");
+      const $detail = document.querySelector("[data-stage-detail]");
+      const $stepName = document.getElementById("active-step-name");
+      const $prev = document.querySelector("[data-prev]");
+      const $next = document.querySelector("[data-next]");
+      const $openSteps = document.querySelector("[data-open-steps]");
+      const $closeSteps = document.querySelector("[data-close-steps]");
+      const $steplist = document.querySelector("[data-steplist]");
+      const $scrim = document.querySelector("[data-scrim]");
+      const $list = document.querySelector("[data-steplist-list]");
+      const $device = document.getElementById("device");
+
+      $totalEl.textContent = String(total);
+
+      function updateDeviceScale() {
+        const w = $device.getBoundingClientRect().width;
+        if (w > 0) {
+          document.documentElement.style.setProperty("--device-scale", String(w / 375));
+        }
+      }
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(updateDeviceScale).observe($device);
+      } else {
+        window.addEventListener("resize", updateDeviceScale);
+      }
+      updateDeviceScale();
+
+      $list.innerHTML = "";
+      screens.forEach((s, i) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.className = "steplist__item";
+        btn.type = "button";
+        btn.dataset.go = String(i);
+        btn.innerHTML =
+          '<span class="steplist__item-num">' +
+          String(i + 1).padStart(2, "0") +
+          '</span><span><span>' +
+          (s.dataset.stepTitle || "Step " + (i + 1)) +
+          '</span><span class="steplist__item-meta">' +
+          (s.dataset.stepName || "") +
+          "</span></span>";
+        btn.addEventListener("click", () => {
+          go(i);
+          closeSteps();
+        });
+        li.appendChild(btn);
+        $list.appendChild(li);
+      });
+
+      let active = 0;
+
+      function go(targetIndex) {
+        const next = Math.max(0, Math.min(total - 1, targetIndex));
+        if (next === active) return;
+        const current = screens[active];
+        const target = screens[next];
+        current.dataset.leaving = "true";
+        current.dataset.active = "false";
+        current.setAttribute("aria-hidden", "true");
+        target.dataset.active = "true";
+        target.dataset.leaving = "false";
+        target.setAttribute("aria-hidden", "false");
+        active = next;
+        updateChrome();
+        window.setTimeout(() => {
+          current.dataset.leaving = "false";
+        }, 380);
+      }
+
+      function updateChrome() {
+        const s = screens[active];
+        $current.textContent = String(active + 1);
+        $fill.style.width = ((active + 1) / total) * 100 + "%";
+        $eyebrow.textContent = s.dataset.stepEyebrow || "Step " + (active + 1);
+        $title.textContent = s.dataset.stepTitle || "Step " + (active + 1);
+        $detail.textContent = s.dataset.stepDetail || "";
+        $stepName.textContent = s.dataset.stepName || "";
+        $prev.disabled = active === 0;
+        $next.disabled = active === total - 1;
+        Array.from($list.querySelectorAll(".steplist__item")).forEach((b, i) => {
+          if (i === active) b.setAttribute("aria-current", "step");
+          else b.removeAttribute("aria-current");
+        });
+        const hash = "#step-" + (active + 1);
+        if (location.hash !== hash) {
+          history.replaceState(null, "", hash);
+        }
+      }
+
+      function openSteps() {
+        $steplist.dataset.open = "true";
+        $scrim.dataset.open = "true";
+        $openSteps.setAttribute("aria-expanded", "true");
+        const cur = $list.querySelector('[aria-current="step"]') || $list.querySelector("button");
+        cur && cur.focus({ preventScroll: false });
+      }
+      function closeSteps() {
+        $steplist.dataset.open = "false";
+        $scrim.dataset.open = "false";
+        $openSteps.setAttribute("aria-expanded", "false");
+        $openSteps.focus({ preventScroll: false });
+      }
+
+      $next.addEventListener("click", () => go(active + 1));
+      $prev.addEventListener("click", () => go(active - 1));
+      $openSteps.addEventListener("click", openSteps);
+      $closeSteps.addEventListener("click", closeSteps);
+      $scrim.addEventListener("click", closeSteps);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        if (e.key === "ArrowRight" || e.key === "PageDown") {
+          e.preventDefault();
+          go(active + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          go(active - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          go(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          go(total - 1);
+        } else if (e.key === "Escape" && $steplist.dataset.open === "true") {
+          closeSteps();
+        }
+      });
+
+      const m = location.hash.match(/^#step-(\d+)$/);
+      const deepLink = m ? parseInt(m[1], 10) - 1 : -1;
+      if (deepLink >= 1 && deepLink < total) {
+        active = 0;
+        updateChrome();
+        go(deepLink);
+      } else {
+        updateChrome();
+      }
+    </script>
+  </body>
+</html>
